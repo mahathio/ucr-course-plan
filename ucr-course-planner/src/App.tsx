@@ -82,138 +82,190 @@ export default function App() {
     });
   }
 
+  function clearYearPlan(targetYear: number) {
+    setPlan((prev) => {
+      const next = { ...prev };
+      delete next[targetYear];
+      return next;
+    });
+  }
+
   return (
-    <div className="min-h-screen flex bg-white text-slate-900">
-      <aside className="w-72 border-r p-4 space-y-4 shrink-0">
-        <label className="block text-sm font-medium">
-          Major
-          <select
-            className="mt-1 w-full border rounded p-2 bg-white"
-            value={major}
-            onChange={(e) => setMajor(e.target.value)}
-          >
-            <option value="CSBA">CSBA</option>
-            <option value="CS">CS</option>
-            <option value="MechE">MechE</option>
-          </select>
-        </label>
-
-        <label className="block text-sm font-medium">
-          Year
-          <select
-            className="mt-1 w-full border rounded p-2 bg-white"
-            value={year}
-            onChange={(e) => setYear(Number(e.target.value))}
-          >
-            {[1, 2, 3, 4].map((y) => (
-              <option key={y} value={y}>
-                Year {y}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <div className="space-y-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Recommended Courses
-          </h2>
-          {recommended.length === 0 ? (
-            <p className="text-sm text-slate-500">No recommended courses listed yet.</p>
-          ) : (
-            recommended.map((row, idx) => {
-              const course = courseMap.get(row.course_id);
-              return (
-                <div
-                  key={`${row.course_id}-${idx}`}
-                  className="border rounded p-2 text-sm flex items-start justify-between gap-2"
-                >
-                  <div>
-                    <div className="font-medium">{row.course_id}</div>
-                    <div className="text-slate-600 text-xs">
-                      {course?.title ?? 'Unknown course'}
-                    </div>
-                    <div className="text-slate-400 text-[11px] mt-0.5">
-                      Suggested: {row.quarter}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => addCourseToQuarter(year, row.quarter, row.course_id)}
-                    className="text-xs border rounded px-2 py-1 hover:bg-slate-100 shrink-0"
-                  >
-                    + Add
-                  </button>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </aside>
-
-      <main className="flex-1 p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="text-xl font-semibold">Year {year}</h1>
-          <button
-            type="button"
-            onClick={() => setPlan({})}
-            className="text-xs text-slate-500 hover:text-slate-800 underline"
-          >
-            Clear plan
-          </button>
-        </div>
-
-        <div className="grid grid-cols-4 gap-4">
-          {QUARTERS.map((q) => {
-            const ids = plan[year]?.[q] ?? [];
-            const units = ids.reduce(
-              (sum, id) => sum + (courseMap.get(id)?.units ?? 0),
-              0
-            );
-            return (
-              <section
-                key={q}
-                className="border rounded p-3 min-h-[420px] flex flex-col"
+    <div className="min-h-screen bg-neutral-950 p-4 md:p-6 text-neutral-100">
+      <div className="mx-auto max-w-[1400px] border-2 border-neutral-600 bg-neutral-900 flex flex-col md:flex-row min-h-[calc(100vh-3rem)]">
+        {/* Left Sidebar: Boxed Major, Year, and Recommended Courses */}
+        <aside className="w-full md:w-64 shrink-0 border-b-2 md:border-b-0 md:border-r-2 border-neutral-600 flex flex-col">
+          <div className="border-b-2 border-neutral-600">
+            <div className="px-3 py-1.5 border-b border-neutral-600 font-medium text-sm">
+              Major
+            </div>
+            <div className="p-2.5">
+              <select
+                aria-label="Select major"
+                className="w-full border border-neutral-600 bg-neutral-900 px-2.5 py-1.5 text-sm focus:outline-none"
+                value={major}
+                onChange={(e) => setMajor(e.target.value)}
               >
-                <div className="flex items-center justify-between border-b pb-2 mb-3">
-                  <h2 className="font-medium">{q}</h2>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery('');
-                      setModalQuarter(q);
-                    }}
-                    className="w-6 h-6 rounded-full border flex items-center justify-center hover:bg-slate-100"
-                    aria-label={`Add course to ${q}`} > + </button> </div>  <ul className="space-y-2 flex-1"> {ids.map((id, i) => { const course = courseMap.get(id); return ( <li key={`${id}-${i}`} className="border rounded p-2 text-sm flex items-start justify-between gap-2" > <div> <div className="font-medium">{id}</div> {course && ( <div className="text-xs text-slate-500"> {course.units} units </div> )} </div> <button type="button" onClick={() => removeCourseFromQuarter(year, q, i)} className="text-slate-400 hover:text-slate-700 text-xs px-1" aria-label={`Remove ${id}`}
-                        >
-                          ×
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <option value="CSBA">select major — CSBA</option>
+                <option value="CS">CS</option>
+                <option value="MechE">MechE</option>
+              </select>
+            </div>
+          </div>
 
-                <div className="pt-2 border-t text-xs text-slate-500">
-                  Total: {units} units
-                </div>
-              </section>
-            );
-          })}
-        </div>
-      </main>
+          <div className="border-b-2 border-neutral-600">
+            <div className="px-3 py-1.5 border-b border-neutral-600 font-medium text-sm">
+              Year
+            </div>
+            <div className="p-2.5">
+              <select
+                aria-label="Select year"
+                className="w-full border border-neutral-600 bg-neutral-900 px-2.5 py-1.5 text-sm focus:outline-none"
+                value={year}
+                onChange={(e) => setYear(Number(e.target.value))}
+              >
+                {[1, 2, 3, 4].map((y) => (
+                  <option key={y} value={y}>
+                    Year {y}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="p-3 flex-1 overflow-y-auto space-y-2">
+            <div className="text-xs font-medium text-neutral-300">
+              Recommended classes for Year {year}
+            </div>
+
+            {recommended.length === 0 ? (
+              <p className="text-xs text-neutral-500 pt-1">
+                No recommended classes listed yet.
+              </p>
+            ) : (
+              recommended.map((row, idx) => {
+                const course = courseMap.get(row.course_id);
+                return (
+                  <div
+                    key={`${row.course_id}-${idx}`}
+                    className="border border-neutral-600 p-2 text-xs flex items-start justify-between gap-2 bg-neutral-900"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-semibold truncate">{row.course_id}</div>
+                      <div className="text-neutral-300 leading-snug">
+                        {course?.title ?? 'Unknown course'}
+                      </div>
+                      <div className="text-neutral-500 mt-0.5">{row.quarter}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => addCourseToQuarter(year, row.quarter, row.course_id)}
+                      className="border border-neutral-600 px-1.5 py-0.5 text-[11px] hover:bg-neutral-900 hover:text-black transition-colors shrink-0"
+                    >
+                      +
+                    </button>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </aside>
+
+        {/* Main Planner Area */}
+        <main className="flex-1 p-5 md:p-6 flex flex-col">
+          <div className="flex items-center gap-2 mb-5">
+            <h1 className="text-xl font-medium tracking-tight">Year {year}</h1>
+            <button
+              type="button"
+              onClick={() => clearYearPlan(year)}
+              title={`Clear all courses in Year ${year}`}
+              aria-label={`Clear Year ${year}`}
+              className="border border-neutral-600 px-1.5 py-0.5 text-xs leading-none hover:bg-neutral-900 hover:text-black transition-colors"
+            >
+              x
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 flex-1">
+            {QUARTERS.map((q) => {
+              const ids = plan[year]?.[q] ?? [];
+              const units = ids.reduce(
+                (sum, id) => sum + (courseMap.get(id)?.units ?? 0),
+                0
+              );
+
+              return (
+                <section
+                  key={q}
+                  className="border-2 border-neutral-600 bg-neutral-900 flex flex-col min-h-[480px]"
+                >
+                  <div className="flex items-center justify-between px-3 py-2 border-b-2 border-neutral-600">
+                    <h2 className="text-base font-medium">{q}</h2>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setModalQuarter(q);
+                      }}
+                      className="w-6 h-6 rounded-full border border-neutral-600 flex items-center justify-center text-sm leading-none hover:bg-neutral-900 hover:text-black transition-colors"
+                      aria-label={`Search and add course to ${q}`}
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <ul className="p-2.5 space-y-2 flex-1 overflow-y-auto">
+                    {ids.map((id, i) => {
+                      const course = courseMap.get(id);
+                      return (
+                        <li
+                          key={`${id}-${i}`}
+                          className="border border-neutral-600 p-2 text-xs flex items-start justify-between gap-2"
+                        >
+                          <div>
+                            <div className="font-semibold">{id}</div>
+                            {course && (
+                              <div className="text-neutral-400 mt-0.5">
+                                {course.title} · {course.units}u
+                              </div>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeCourseFromQuarter(year, q, i)}
+                            className="text-neutral-400 hover:text-neutral-100 px-1 leading-none"
+                            aria-label={`Remove ${id}`}
+                          >
+                            ×
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+
+                  <div className="px-3 py-1.5 border-t border-neutral-600 text-xs text-neutral-300">
+                    Total: {units} units
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        </main>
+      </div>
 
       {modalQuarter && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg border w-full max-w-md p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold">
-                Add course to Year {year} {modalQuarter}
+          <div className="bg-neutral-900 border-2 border-neutral-600 w-full max-w-md p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-neutral-600 pb-2">
+              <h3 className="font-medium text-sm">
+                Search course ID for Year {year} {modalQuarter}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalQuarter(null)}
-                className="text-slate-500 hover:text-slate-800 text-sm"
+                className="border border-neutral-600 px-1.5 py-0.5 text-xs hover:bg-neutral-900 hover:text-black"
               >
-                Close
+                ×
               </button>
             </div>
 
@@ -222,13 +274,13 @@ export default function App() {
               autoFocus
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search course ID or title (e.g. CS 010A)..."
-              className="w-full border rounded p-2 text-sm"
+              placeholder="Search course ID (e.g. CS 010A, MATH 009A)..."
+              className="w-full border border-neutral-600 px-2.5 py-1.5 text-sm focus:outline-none"
             />
 
-            <div className="max-h-72 overflow-y-auto divide-y border rounded">
+            <div className="max-h-72 overflow-y-auto divide-y divide-neutral-700 border border-neutral-600">
               {filteredCourses.length === 0 ? (
-                <p className="p-3 text-sm text-slate-500">No matching courses.</p>
+                <p className="p-3 text-xs text-neutral-400">No matching courses.</p>
               ) : (
                 filteredCourses.map((c) => (
                   <button
@@ -238,15 +290,13 @@ export default function App() {
                       addCourseToQuarter(year, modalQuarter, c.course_id);
                       setModalQuarter(null);
                     }}
-                    className="w-full text-left p-2.5 hover:bg-slate-50 flex items-center justify-between gap-2"
+                    className="w-full text-left p-2.5 hover:bg-neutral-800 flex items-center justify-between gap-2"
                   >
                     <div>
-                      <div className="text-sm font-medium">{c.course_id}</div>
-                      <div className="text-xs text-slate-500">{c.title}</div>
+                      <div className="text-xs font-semibold">{c.course_id}</div>
+                      <div className="text-xs text-neutral-400">{c.title}</div>
                     </div>
-                    <span className="text-xs text-slate-500 shrink-0">
-                      {c.units}u
-                    </span>
+                    <span className="text-xs text-neutral-300 shrink-0">{c.units}u</span>
                   </button>
                 ))
               )}
