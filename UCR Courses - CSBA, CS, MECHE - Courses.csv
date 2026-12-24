@@ -1,0 +1,31 @@
+course_id,title,units,prereqs
+CS 010A,Intro to Computer Science I,4,Concurrently enrolled in math
+CS 010B,Intro to Computer Science II,4,CS 010A
+CS 010C,Intro to Computer Science II,4,"CS 010B, CS 009C"
+ENGR 001M,Computer Sci/Bus Applications,1,None
+BUS 020,Financial Accounting and Reporting,4,None
+CS 061,Machine Organization and Assembly Language Programming,4,"CS 010A, CS 009A"
+CS 011,Intro to Discrete Structures,4,"CS 010A, MATH 009B"
+ECON 002,Intro to Macroeconomics,5,None
+ECON 003,Intro to Microeconomics,5,None
+MATH 009A,First-Year Calculus,4,"MATH 005A, MATH 006B"
+MATH 009B,First-Year Calculus,4,"MATH 005B, MATH 009A"
+MATH 009C,First-Year Calculus,4,"MATH 007B, MATH 009B"
+WRIT 010,Academic Writing,4,"WRIT 007, WRIT 008"
+WRIT 020,Persuasive Writing,4,"WRIT 009, WRIT 010"
+MATH 031,Applied Linear Algebra,5,"CS 010A, MATH 009B"
+CS 100,Software Construction,5,CS 010C
+MATH 010A,Calculus of Several Variables,4,"MATH 009C, MATH 007B, MATH 009B"
+CS 111,Discrete Structures,4,"CS 011/MATH 011, MATH 009C, MATH 031/EE 020B, CS 010A, CS 009A"
+STAT 155,Probability and Statistics for Science and Engineering,4,Concurrently enrolled in MATH 005C
+BUS 103,Marketing and Distribution Management,4,"BUS 020, ECON 003, STAT 008"
+CS 141,Intermediate Data Structures and Algorithms,4,"CS 010C, CS 111, MATH 009C"
+ENGR 180W,Technical Communications,4,"Concurrent enrollment in WRIT 040Q, WRIT 020"
+BUS 104,Decision Analysis and Management Science,4,"STAT 008, STAT 010"
+BUS 106,Intro to Financial Management,4,"BUS 020, ECON 003, STAT 008"
+ENGR 101M,Professional Development and Mentoring,1,Juniors Only
+CS 153,Design of Operating Systems,4,"CS 061, CS 100, CS 111"
+EE 020B,Applied Linear Algebra,5,"CS 010A, MATH 009B"
+MATH 011,Intro to Discrete Structures,4,"CS 010A, MATH 009B"
+STAT 104,Decision Analysis and Management Science,4,"STAT 008, STAT 010"
+ECON 134,Intro to Financial Management,4,"BUS 020, ECON 003, STAT 008"
