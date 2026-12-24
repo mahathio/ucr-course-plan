@@ -10,8 +10,24 @@ function emptyYearPlan(): Record<Quarter, string[]> {
   return { Fall: [], Winter: [], Spring: [], Summer: [] };
 }
 
+function unitLoadClass(units: number) {
+  if (units > 20) return 'text-rose-400 font-medium';
+  if (units >= 17) return 'text-amber-400 font-medium';
+  if (units >= 12) return 'text-emerald-400 font-medium';
+  return 'text-neutral-400';
+}
+
 export default function App() {
-  const courses = coursesData as Course[];
+  const courses: Course[] = (coursesData as Array<Omit<Course, 'prereqs'> & { prereqs?: string | string[] }>).map(
+  (c) => ({
+    ...c,
+    prereqs: Array.isArray(c.prereqs)
+      ? c.prereqs
+      : c.prereqs
+        ? c.prereqs.split(',').map((s) => s.trim()).filter(Boolean)
+        : undefined,
+  })
+);
   const plans = majorPlansData as MajorPlanRow[];
 
   const [major, setMajor] = useState('CSBA');
@@ -27,6 +43,11 @@ export default function App() {
 
   const [modalQuarter, setModalQuarter] = useState<Quarter | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [dragState, setDragState] = useState<{
+    fromYear: number;
+    fromQuarter: Quarter;
+    index: number;
+  } | null>(null);
 
   useEffect(() => {
     try {
@@ -40,6 +61,42 @@ export default function App() {
     () => new Map(courses.map((c) => [c.course_id, c])),
     [courses]
   );
+
+  const courseCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    Object.values(plan).forEach((yearObj) => {
+      QUARTERS.forEach((q) => {
+        (yearObj?.[q] ?? []).forEach((courseId) => {
+          counts.set(courseId, (counts.get(courseId) ?? 0) + 1);
+        });
+      });
+    });
+    return counts;
+  }, [plan]);
+
+  function getMissingPrereqs(
+    courseId: string,
+    targetYear: number,
+    targetQuarter: Quarter
+  ): string[] {
+    const prereqs = courseMap.get(courseId)?.prereqs;
+    if (!prereqs || prereqs.length === 0) return [];
+
+    const targetRank = targetYear * 10 + QUARTERS.indexOf(targetQuarter);
+    const completedBefore = new Set<string>();
+
+    Object.entries(plan).forEach(([yStr, yearObj]) => {
+      const y = Number(yStr);
+      QUARTERS.forEach((q) => {
+        const rank = y * 10 + QUARTERS.indexOf(q);
+        if (rank < targetRank) {
+          (yearObj?.[q] ?? []).forEach((id) => completedBefore.add(id));
+        }
+      });
+    });
+
+    return prereqs.filter((req) => !completedBefore.has(req));
+  }
 
   const recommended = useMemo(
     () => plans.filter((row) => row.major === major && row.year === year),
@@ -82,6 +139,38 @@ export default function App() {
     });
   }
 
+  function moveCourse(
+    fromYear: number,
+    fromQuarter: Quarter,
+    fromIndex: number,
+    toYear: number,
+    toQuarter: Quarter
+  ) {
+    setPlan((prev) => {
+      const sourceList = [...(prev[fromYear]?.[fromQuarter] ?? [])];
+      const [movedId] = sourceList.splice(fromIndex, 1);
+      if (!movedId) return prev;
+
+      const next: QuarterPlan = {
+        ...prev,
+        [fromYear]: {
+          ...(prev[fromYear] ?? emptyYearPlan()),
+          [fromQuarter]: sourceList,
+        },
+      };
+
+      const destList = [...(next[toYear]?.[toQuarter] ?? [])];
+      destList.push(movedId);
+
+      next[toYear] = {
+        ...(next[toYear] ?? emptyYearPlan()),
+        [toQuarter]: destList,
+      };
+
+      return next;
+    });
+  }
+
   function clearYearPlan(targetYear: number) {
     setPlan((prev) => {
       const next = { ...prev };
@@ -93,7 +182,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-neutral-950 p-4 md:p-6 text-neutral-100">
       <div className="mx-auto max-w-[1400px] border-2 border-neutral-600 bg-neutral-900 flex flex-col md:flex-row min-h-[calc(100vh-3rem)]">
-        {/* Left Sidebar: Boxed Major, Year, and Recommended Courses */}
+        {/* Left Sidebar */}
         <aside className="w-full md:w-64 shrink-0 border-b-2 md:border-b-0 md:border-r-2 border-neutral-600 flex flex-col">
           <div className="border-b-2 border-neutral-600">
             <div className="px-3 py-1.5 border-b border-neutral-600 font-medium text-sm">
@@ -102,7 +191,7 @@ export default function App() {
             <div className="p-2.5">
               <select
                 aria-label="Select major"
-                className="w-full border border-neutral-600 bg-neutral-900 px-2.5 py-1.5 text-sm focus:outline-none"
+                className="w-full border border-neutral-600 bg-neutral-900 text-neutral-100 px-2.5 py-1.5 text-sm focus:outline-none"
                 value={major}
                 onChange={(e) => setMajor(e.target.value)}
               >
@@ -120,7 +209,7 @@ export default function App() {
             <div className="p-2.5">
               <select
                 aria-label="Select year"
-                className="w-full border border-neutral-600 bg-neutral-900 px-2.5 py-1.5 text-sm focus:outline-none"
+                className="w-full border border-neutral-600 bg-neutral-900 text-neutral-100 px-2.5 py-1.5 text-sm focus:outline-none"
                 value={year}
                 onChange={(e) => setYear(Number(e.target.value))}
               >
@@ -139,7 +228,7 @@ export default function App() {
             </div>
 
             {recommended.length === 0 ? (
-              <p className="text-xs text-neutral-500 pt-1">
+              <p className="text-xs text-neutral-400 pt-1">
                 No recommended classes listed yet.
               </p>
             ) : (
@@ -155,12 +244,12 @@ export default function App() {
                       <div className="text-neutral-300 leading-snug">
                         {course?.title ?? 'Unknown course'}
                       </div>
-                      <div className="text-neutral-500 mt-0.5">{row.quarter}</div>
+                      <div className="text-neutral-400 mt-0.5">{row.quarter}</div>
                     </div>
                     <button
                       type="button"
                       onClick={() => addCourseToQuarter(year, row.quarter, row.course_id)}
-                      className="border border-neutral-600 px-1.5 py-0.5 text-[11px] hover:bg-neutral-900 hover:text-black transition-colors shrink-0"
+                      className="border border-neutral-600 px-1.5 py-0.5 text-[11px] hover:bg-white hover:text-black transition-colors shrink-0"
                     >
                       +
                     </button>
@@ -180,7 +269,7 @@ export default function App() {
               onClick={() => clearYearPlan(year)}
               title={`Clear all courses in Year ${year}`}
               aria-label={`Clear Year ${year}`}
-              className="border border-neutral-600 px-1.5 py-0.5 text-xs leading-none hover:bg-neutral-900 hover:text-black transition-colors"
+              className="border border-neutral-600 px-1.5 py-0.5 text-xs leading-none hover:bg-white hover:text-black transition-colors"
             >
               x
             </button>
@@ -197,6 +286,18 @@ export default function App() {
               return (
                 <section
                   key={q}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={() => {
+                    if (!dragState) return;
+                    moveCourse(
+                      dragState.fromYear,
+                      dragState.fromQuarter,
+                      dragState.index,
+                      year,
+                      q
+                    );
+                    setDragState(null);
+                  }}
                   className="border-2 border-neutral-600 bg-neutral-900 flex flex-col min-h-[480px]"
                 >
                   <div className="flex items-center justify-between px-3 py-2 border-b-2 border-neutral-600">
@@ -207,7 +308,7 @@ export default function App() {
                         setSearchQuery('');
                         setModalQuarter(q);
                       }}
-                      className="w-6 h-6 rounded-full border border-neutral-600 flex items-center justify-center text-sm leading-none hover:bg-neutral-900 hover:text-black transition-colors"
+                      className="w-6 h-6 rounded-full border border-neutral-600 flex items-center justify-center text-sm leading-none hover:bg-white hover:text-black transition-colors"
                       aria-label={`Search and add course to ${q}`}
                     >
                       +
@@ -217,23 +318,50 @@ export default function App() {
                   <ul className="p-2.5 space-y-2 flex-1 overflow-y-auto">
                     {ids.map((id, i) => {
                       const course = courseMap.get(id);
+                      const isDuplicate = (courseCounts.get(id) ?? 0) > 1;
+                      const missingPrereqs = getMissingPrereqs(id, year, q);
+                      const hasMissingPrereq = missingPrereqs.length > 0;
+
                       return (
                         <li
                           key={`${id}-${i}`}
-                          className="border border-neutral-600 p-2 text-xs flex items-start justify-between gap-2"
+                          draggable
+                          onDragStart={() =>
+                            setDragState({ fromYear: year, fromQuarter: q, index: i })
+                          }
+                          onDragEnd={() => setDragState(null)}
+                          className={`border p-2 text-xs flex items-start justify-between gap-2 cursor-grab active:cursor-grabbing ${
+                            hasMissingPrereq
+                              ? 'border-rose-500 bg-rose-950/30'
+                              : isDuplicate
+                                ? 'border-amber-500 bg-amber-950/30'
+                                : 'border-neutral-600'
+                          }`}
                         >
                           <div>
-                            <div className="font-semibold">{id}</div>
+                            <div className="font-semibold flex items-center gap-1.5 flex-wrap">
+                              <span>{id}</span>
+                              {isDuplicate && (
+                                <span className="text-[10px] font-medium px-1.5 py-0.5 border border-amber-500 text-amber-400">
+                                  Duplicate
+                                </span>
+                              )}
+                            </div>
                             {course && (
                               <div className="text-neutral-400 mt-0.5">
                                 {course.title} · {course.units}u
+                              </div>
+                            )}
+                            {hasMissingPrereq && (
+                              <div className="text-[10px] text-rose-400 mt-1">
+                                Missing: {missingPrereqs.join(', ')}
                               </div>
                             )}
                           </div>
                           <button
                             type="button"
                             onClick={() => removeCourseFromQuarter(year, q, i)}
-                            className="text-neutral-400 hover:text-neutral-100 px-1 leading-none"
+                            className="text-neutral-400 hover:text-white px-1 leading-none"
                             aria-label={`Remove ${id}`}
                           >
                             ×
@@ -243,7 +371,11 @@ export default function App() {
                     })}
                   </ul>
 
-                  <div className="px-3 py-1.5 border-t border-neutral-600 text-xs text-neutral-300">
+                  <div
+                    className={`px-3 py-1.5 border-t border-neutral-600 text-xs ${unitLoadClass(
+                      units
+                    )}`}
+                  >
                     Total: {units} units
                   </div>
                 </section>
@@ -254,7 +386,7 @@ export default function App() {
       </div>
 
       {modalQuarter && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
           <div className="bg-neutral-900 border-2 border-neutral-600 w-full max-w-md p-4 space-y-3">
             <div className="flex items-center justify-between border-b border-neutral-600 pb-2">
               <h3 className="font-medium text-sm">
@@ -263,7 +395,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setModalQuarter(null)}
-                className="border border-neutral-600 px-1.5 py-0.5 text-xs hover:bg-neutral-900 hover:text-black"
+                className="border border-neutral-600 px-1.5 py-0.5 text-xs hover:bg-white hover:text-black"
               >
                 ×
               </button>
@@ -275,30 +407,40 @@ export default function App() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search course ID (e.g. CS 010A, MATH 009A)..."
-              className="w-full border border-neutral-600 px-2.5 py-1.5 text-sm focus:outline-none"
+              className="w-full border border-neutral-600 bg-neutral-900 text-neutral-100 px-2.5 py-1.5 text-sm focus:outline-none"
             />
 
             <div className="max-h-72 overflow-y-auto divide-y divide-neutral-700 border border-neutral-600">
               {filteredCourses.length === 0 ? (
                 <p className="p-3 text-xs text-neutral-400">No matching courses.</p>
               ) : (
-                filteredCourses.map((c) => (
-                  <button
-                    key={c.course_id}
-                    type="button"
-                    onClick={() => {
-                      addCourseToQuarter(year, modalQuarter, c.course_id);
-                      setModalQuarter(null);
-                    }}
-                    className="w-full text-left p-2.5 hover:bg-neutral-800 flex items-center justify-between gap-2"
-                  >
-                    <div>
-                      <div className="text-xs font-semibold">{c.course_id}</div>
-                      <div className="text-xs text-neutral-400">{c.title}</div>
-                    </div>
-                    <span className="text-xs text-neutral-300 shrink-0">{c.units}u</span>
-                  </button>
-                ))
+                filteredCourses.map((c) => {
+                  const alreadyAdded = (courseCounts.get(c.course_id) ?? 0) > 0;
+                  return (
+                    <button
+                      key={c.course_id}
+                      type="button"
+                      onClick={() => {
+                        addCourseToQuarter(year, modalQuarter, c.course_id);
+                        setModalQuarter(null);
+                      }}
+                      className="w-full text-left p-2.5 hover:bg-neutral-800 flex items-center justify-between gap-2"
+                    >
+                      <div>
+                        <div className="text-xs font-semibold flex items-center gap-2">
+                          <span>{c.course_id}</span>
+                          {alreadyAdded && (
+                            <span className="text-[10px] font-medium text-amber-400">
+                              Already in plan
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs text-neutral-400">{c.title}</div>
+                      </div>
+                      <span className="text-xs text-neutral-300 shrink-0">{c.units}u</span>
+                    </button>
+                  );
+                })
               )}
             </div>
           </div>

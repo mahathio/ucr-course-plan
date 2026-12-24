@@ -4,7 +4,7 @@ export interface Course {
     course_id: string;
     title: string;
     units: number;
-    prereqs: string;
+    prereqs?: string[];
 }
 
 export interface MajorPlanRow {
