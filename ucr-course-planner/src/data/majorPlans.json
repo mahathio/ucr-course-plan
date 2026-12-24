@@ -1,0 +1,182 @@
+[
+  {
+    "major": "CSBA",
+    "year": 1,
+    "quarter": "Fall",
+    "course_id": "CS 010A"
+  },
+  {
+    "major": "CSBA",
+    "year": 1,
+    "quarter": "Winter",
+    "course_id": "CS 010B"
+  },
+  {
+    "major": "CSBA",
+    "year": 1,
+    "quarter": "Spring",
+    "course_id": "CS 010C"
+  },
+  {
+    "major": "CSBA",
+    "year": 1,
+    "quarter": "Fall",
+    "course_id": "ENGR 001M"
+  },
+  {
+    "major": "CSBA",
+    "year": 2,
+    "quarter": "Fall",
+    "course_id": "BUS 020"
+  },
+  {
+    "major": "CSBA",
+    "year": 2,
+    "quarter": "Spring",
+    "course_id": "CS 061"
+  },
+  {
+    "major": "CSBA",
+    "year": 1,
+    "quarter": "Winter",
+    "course_id": "CS 011"
+  },
+  {
+    "major": "CSBA",
+    "year": 2,
+    "quarter": "Spring",
+    "course_id": "ECON 002"
+  },
+  {
+    "major": "CSBA",
+    "year": 2,
+    "quarter": "Fall",
+    "course_id": "ECON 003"
+  },
+  {
+    "major": "CSBA",
+    "year": 1,
+    "quarter": "Fall",
+    "course_id": "MATH 009A"
+  },
+  {
+    "major": "CSBA",
+    "year": 1,
+    "quarter": "Winter",
+    "course_id": "MATH 009B"
+  },
+  {
+    "major": "CSBA",
+    "year": 1,
+    "quarter": "Spring",
+    "course_id": "MATH 009C"
+  },
+  {
+    "major": "CSBA",
+    "year": 1,
+    "quarter": "Fall",
+    "course_id": "WRIT 010"
+  },
+  {
+    "major": "CSBA",
+    "year": 1,
+    "quarter": "Winter",
+    "course_id": "WRIT 020"
+  },
+  {
+    "major": "CSBA",
+    "year": 2,
+    "quarter": "Fall",
+    "course_id": "MATH 031"
+  },
+  {
+    "major": "CSBA",
+    "year": 2,
+    "quarter": "Fall",
+    "course_id": "CS 100"
+  },
+  {
+    "major": "CSBA",
+    "year": 2,
+    "quarter": "Winter",
+    "course_id": "MATH 010A"
+  },
+  {
+    "major": "CSBA",
+    "year": 2,
+    "quarter": "Winter",
+    "course_id": "CS 111"
+  },
+  {
+    "major": "CSBA",
+    "year": 2,
+    "quarter": "Winter",
+    "course_id": "STAT 155"
+  },
+  {
+    "major": "CSBA",
+    "year": 3,
+    "quarter": "Fall",
+    "course_id": "BUS 103"
+  },
+  {
+    "major": "CSBA",
+    "year": 3,
+    "quarter": "Fall",
+    "course_id": "CS 141"
+  },
+  {
+    "major": "CSBA",
+    "year": 3,
+    "quarter": "Fall",
+    "course_id": "ENGR 180W"
+  },
+  {
+    "major": "CSBA",
+    "year": 3,
+    "quarter": "Winter",
+    "course_id": "BUS 104"
+  },
+  {
+    "major": "CSBA",
+    "year": 3,
+    "quarter": "Winter",
+    "course_id": "BUS 106"
+  },
+  {
+    "major": "CSBA",
+    "year": 3,
+    "quarter": "Winter",
+    "course_id": "ENGR 101M"
+  },
+  {
+    "major": "CSBA",
+    "year": 3,
+    "quarter": "Spring",
+    "course_id": "CS 153"
+  },
+  {
+    "major": "CSBA",
+    "year": 2,
+    "quarter": "Fall",
+    "course_id": "EE 020B"
+  },
+  {
+    "major": "CSBA",
+    "year": 1,
+    "quarter": "Winter",
+    "course_id": "MATH 011"
+  },
+  {
+    "major": "CSBA",
+    "year": 3,
+    "quarter": "Winter",
+    "course_id": "STAT 104"
+  },
+  {
+    "major": "CSBA",
+    "year": 3,
+    "quarter": "Winter",
+    "course_id": "ECON 134"
+  }
+]
