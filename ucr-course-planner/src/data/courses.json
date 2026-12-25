@@ -3,180 +3,222 @@
     "course_id": "CS 010A",
     "title": "Intro to Computer Science I",
     "units": 4,
-    "prereqs": "Concurrently enrolled in math"
+    "prereqs": [""]
   },
   {
     "course_id": "CS 010B",
     "title": "Intro to Computer Science II",
     "units": 4,
-    "prereqs": "CS 010A"
+    "prereqs": ["CS 010A"]
   },
   {
     "course_id": "CS 010C",
     "title": "Intro to Computer Science II",
     "units": 4,
-    "prereqs": "CS 010B, CS 009C"
+    "prereqs": [
+      ["CS 010B", "CS 009C"]
+    ]
   },
   {
     "course_id": "ENGR 001M",
     "title": "Computer Sci/Bus Applications",
     "units": 1,
-    "prereqs": "None"
+    "prereqs": [""]
   },
   {
     "course_id": "BUS 020",
     "title": "Financial Accounting and Reporting",
     "units": 4,
-    "prereqs": "None"
+    "prereqs": [""]
   },
   {
     "course_id": "CS 061",
     "title": "Machine Organization and Assembly Language Programming",
     "units": 4,
-    "prereqs": "CS 010A, CS 009A"
+    "prereqs": [
+      ["CS 010A", "CS 009A"]
+    ]
   },
   {
     "course_id": "CS 011",
     "title": "Intro to Discrete Structures",
     "units": 4,
-    "prereqs": "CS 010A, MATH 009B"
+    "prereqs": [
+      ["CS 010A", "MATH 009B"]
+    ]
   },
   {
     "course_id": "ECON 002",
     "title": "Intro to Macroeconomics",
     "units": 5,
-    "prereqs": "None"
+    "prereqs": [""]
   },
   {
     "course_id": "ECON 003",
     "title": "Intro to Microeconomics",
     "units": 5,
-    "prereqs": "None"
+    "prereqs": [""]
   },
   {
     "course_id": "MATH 009A",
     "title": "First-Year Calculus",
     "units": 4,
-    "prereqs": "MATH 005A, MATH 006B"
+    "prereqs": [
+      ["MATH 005A", "MATH 006B"]
+    ]
   },
   {
     "course_id": "MATH 009B",
     "title": "First-Year Calculus",
     "units": 4,
-    "prereqs": "MATH 005B, MATH 009A"
+    "prereqs": [
+      ["MATH 005B", "MATH 009A"]
+    ]
   },
   {
     "course_id": "MATH 009C",
     "title": "First-Year Calculus",
     "units": 4,
-    "prereqs": "MATH 007B, MATH 009B"
+    "prereqs": [
+      ["MATH 007B", "MATH 009B"]
+    ]
   },
   {
     "course_id": "WRIT 010",
     "title": "Academic Writing",
     "units": 4,
-    "prereqs": "WRIT 007, WRIT 008"
+    "prereqs": [
+      ["WRIT 007", "WRIT 008"]
+    ]
   },
   {
     "course_id": "WRIT 020",
     "title": "Persuasive Writing",
     "units": 4,
-    "prereqs": "WRIT 009, WRIT 010"
+    "prereqs": [
+      ["WRIT 009", "WRIT 010"]
+    ]
   },
   {
     "course_id": "MATH 031",
     "title": "Applied Linear Algebra",
     "units": 5,
-    "prereqs": "CS 010A, MATH 009B"
+    "prereqs": [
+      ["CS 010A", "MATH 009B"]
+    ]
   },
   {
     "course_id": "CS 100",
     "title": "Software Construction",
     "units": 5,
-    "prereqs": "CS 010C"
+    "prereqs": ["CS 010C"]
   },
   {
     "course_id": "MATH 010A",
     "title": "Calculus of Several Variables",
     "units": 4,
-    "prereqs": "MATH 009C, MATH 007B, MATH 009B"
+    "prereqs": [
+      ["MATH 009C", "MATH 007B", "MATH 009B"]
+    ]
   },
   {
     "course_id": "CS 111",
     "title": "Discrete Structures",
     "units": 4,
-    "prereqs": "CS 011/MATH 011, MATH 009C, MATH 031/EE 020B, CS 010A, CS 009A"
+    "prereqs": [
+      ["CS 011", "MATH 011", "MATH 009C", "MATH 031", "EE 020B", "CS 010A", "CS 009A"]
+    ]
   },
   {
     "course_id": "STAT 155",
     "title": "Probability and Statistics for Science and Engineering",
     "units": 4,
-    "prereqs": "Concurrently enrolled in MATH 005C"
+    "prereqs": [""]
   },
   {
     "course_id": "BUS 103",
     "title": "Marketing and Distribution Management",
     "units": 4,
-    "prereqs": "BUS 020, ECON 003, STAT 008"
+    "prereqs": [
+      ["BUS 020", "ECON 003", "STAT 008"]
+    ]
   },
   {
     "course_id": "CS 141",
     "title": "Intermediate Data Structures and Algorithms",
     "units": 4,
-    "prereqs": "CS 010C, CS 111, MATH 009C"
+    "prereqs": [
+      ["CS 010C", "CS 111", "MATH 009C"]
+    ]
   },
   {
     "course_id": "ENGR 180W",
     "title": "Technical Communications",
     "units": 4,
-    "prereqs": "Concurrent enrollment in WRIT 040Q, WRIT 020"
+    "prereqs": [
+      ["WRIT 040Q", "WRIT 020"]
+    ]
   },
   {
     "course_id": "BUS 104",
     "title": "Decision Analysis and Management Science",
     "units": 4,
-    "prereqs": "STAT 008, STAT 010"
+    "prereqs": [
+      ["STAT 008", "STAT 010"]
+    ]
   },
   {
     "course_id": "BUS 106",
     "title": "Intro to Financial Management",
     "units": 4,
-    "prereqs": "BUS 020, ECON 003, STAT 008"
+    "prereqs": [
+      ["BUS 020", "ECON 003", "STAT 008"]
+    ]
   },
   {
     "course_id": "ENGR 101M",
     "title": "Professional Development and Mentoring",
     "units": 1,
-    "prereqs": "Juniors Only"
+    "prereqs": [""]
   },
   {
     "course_id": "CS 153",
     "title": "Design of Operating Systems",
     "units": 4,
-    "prereqs": "CS 061, CS 100, CS 111"
+    "prereqs": [
+      ["CS 061", "CS 100", "CS 111"]
+    ]
   },
   {
     "course_id": "EE 020B",
     "title": "Applied Linear Algebra",
     "units": 5,
-    "prereqs": "CS 010A, MATH 009B"
+    "prereqs": [
+      ["CS 010A", "MATH 009B"]
+    ]
   },
   {
     "course_id": "MATH 011",
     "title": "Intro to Discrete Structures",
     "units": 4,
-    "prereqs": "CS 010A, MATH 009B"
+    "prereqs": [
+      ["CS 010A", "MATH 009B"]
+    ]
   },
   {
     "course_id": "STAT 104",
     "title": "Decision Analysis and Management Science",
     "units": 4,
-    "prereqs": "STAT 008, STAT 010"
+    "prereqs": [
+      ["STAT 008", "STAT 010"]
+    ]
   },
   {
     "course_id": "ECON 134",
     "title": "Intro to Financial Management",
     "units": 4,
-    "prereqs": "BUS 020, ECON 003, STAT 008"
+    "prereqs": [
+      ["BUS 020", "ECON 003", "STAT 008"]
+    ]
   }
 ]

@@ -1,10 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import coursesData from './data/courses.json';
 import majorPlansData from './data/majorPlans.json';
-import type { Course, MajorPlanRow, Quarter, QuarterPlan } from './types/planner';
+import type {
+  Course,
+  MajorPlanRow,
+  PrereqGroup,
+  Quarter,
+  QuarterPlan,
+} from './types/planner';
 
 const QUARTERS: Quarter[] = ['Fall', 'Winter', 'Spring', 'Summer'];
 const STORAGE_KEY = 'ucr-course-planner-v1';
+const INVALID_PREREQS = new Set(['', 'none', 'n/a', 'na', 'null']);
 
 function emptyYearPlan(): Record<Quarter, string[]> {
   return { Fall: [], Winter: [], Spring: [], Summer: [] };
@@ -17,17 +24,52 @@ function unitLoadClass(units: number) {
   return 'text-neutral-400';
 }
 
+function normalizeCourseId(id: string) {
+  return id.trim().toUpperCase().replace(/\s+/g, ' ');
+}
+
+function normalizePrereqs(raw: unknown): PrereqGroup[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+
+  const groups: PrereqGroup[] = [];
+  for (const item of raw) {
+    if (Array.isArray(item)) {
+      const options = item
+        .filter((s): s is string => typeof s === 'string')
+        .map(normalizeCourseId)
+        .filter((s) => s.length > 0 && !INVALID_PREREQS.has(s.toLowerCase()));
+
+      if (options.length === 1) groups.push(options[0]);
+      else if (options.length > 1) groups.push(options);
+    } else if (typeof item === 'string') {
+      const id = normalizeCourseId(item);
+      if (id.length > 0 && !INVALID_PREREQS.has(id.toLowerCase())) {
+        groups.push(id);
+      }
+    }
+  }
+
+  return groups.length > 0 ? groups : undefined;
+}
+
 export default function App() {
-  const courses: Course[] = (coursesData as Array<Omit<Course, 'prereqs'> & { prereqs?: string | string[] }>).map(
-  (c) => ({
-    ...c,
-    prereqs: Array.isArray(c.prereqs)
-      ? c.prereqs
-      : c.prereqs
-        ? c.prereqs.split(',').map((s) => s.trim()).filter(Boolean)
-        : undefined,
-  })
-);
+  const courses: Course[] = useMemo(
+    () =>
+      (
+        coursesData as Array<
+          Omit<Course, 'course_id' | 'prereqs'> & {
+            course_id: string;
+            prereqs?: unknown;
+          }
+        >
+      ).map((c) => ({
+        ...c,
+        course_id: normalizeCourseId(c.course_id),
+        prereqs: normalizePrereqs(c.prereqs),
+      })),
+    []
+  );
+
   const plans = majorPlansData as MajorPlanRow[];
 
   const [major, setMajor] = useState('CSBA');
@@ -67,7 +109,8 @@ export default function App() {
     Object.values(plan).forEach((yearObj) => {
       QUARTERS.forEach((q) => {
         (yearObj?.[q] ?? []).forEach((courseId) => {
-          counts.set(courseId, (counts.get(courseId) ?? 0) + 1);
+          const normId = normalizeCourseId(courseId);
+          counts.set(normId, (counts.get(normId) ?? 0) + 1);
         });
       });
     });
@@ -79,7 +122,7 @@ export default function App() {
     targetYear: number,
     targetQuarter: Quarter
   ): string[] {
-    const prereqs = courseMap.get(courseId)?.prereqs;
+    const prereqs = courseMap.get(normalizeCourseId(courseId))?.prereqs;
     if (!prereqs || prereqs.length === 0) return [];
 
     const targetRank = targetYear * 10 + QUARTERS.indexOf(targetQuarter);
@@ -90,12 +133,25 @@ export default function App() {
       QUARTERS.forEach((q) => {
         const rank = y * 10 + QUARTERS.indexOf(q);
         if (rank < targetRank) {
-          (yearObj?.[q] ?? []).forEach((id) => completedBefore.add(id));
+          (yearObj?.[q] ?? []).forEach((id) =>
+            completedBefore.add(normalizeCourseId(id))
+          );
         }
       });
     });
 
-    return prereqs.filter((req) => !completedBefore.has(req));
+    const missing: string[] = [];
+    for (const group of prereqs) {
+      if (Array.isArray(group)) {
+        if (!group.some((req) => completedBefore.has(req))) {
+          missing.push(group.join(' or '));
+        }
+      } else if (!completedBefore.has(group)) {
+        missing.push(group);
+      }
+    }
+
+    return missing;
   }
 
   const recommended = useMemo(
@@ -113,20 +169,29 @@ export default function App() {
     );
   }, [courses, searchQuery]);
 
-  function addCourseToQuarter(targetYear: number, quarter: Quarter, courseId: string) {
+  function addCourseToQuarter(
+    targetYear: number,
+    quarter: Quarter,
+    courseId: string
+  ) {
+    const normId = normalizeCourseId(courseId);
     setPlan((prev) => {
       const yearPlan = prev[targetYear] ?? emptyYearPlan();
       return {
         ...prev,
         [targetYear]: {
           ...yearPlan,
-          [quarter]: [...yearPlan[quarter], courseId],
+          [quarter]: [...yearPlan[quarter], normId],
         },
       };
     });
   }
 
-  function removeCourseFromQuarter(targetYear: number, quarter: Quarter, index: number) {
+  function removeCourseFromQuarter(
+    targetYear: number,
+    quarter: Quarter,
+    index: number
+  ) {
     setPlan((prev) => {
       const yearPlan = prev[targetYear] ?? emptyYearPlan();
       return {
@@ -160,7 +225,7 @@ export default function App() {
       };
 
       const destList = [...(next[toYear]?.[toQuarter] ?? [])];
-      destList.push(movedId);
+      destList.push(normalizeCourseId(movedId));
 
       next[toYear] = {
         ...(next[toYear] ?? emptyYearPlan()),
@@ -195,7 +260,8 @@ export default function App() {
                 value={major}
                 onChange={(e) => setMajor(e.target.value)}
               >
-                <option value="CSBA">select major — CSBA</option>
+                <option value="None">select major</option>
+                <option value="CSBA">CSBA</option>
                 <option value="CS">CS</option>
                 <option value="MechE">MechE</option>
               </select>
@@ -233,14 +299,15 @@ export default function App() {
               </p>
             ) : (
               recommended.map((row, idx) => {
-                const course = courseMap.get(row.course_id);
+                const normCourseId = normalizeCourseId(row.course_id);
+                const course = courseMap.get(normCourseId);
                 return (
                   <div
                     key={`${row.course_id}-${idx}`}
                     className="border border-neutral-600 p-2 text-xs flex items-start justify-between gap-2 bg-neutral-900"
                   >
                     <div className="min-w-0">
-                      <div className="font-semibold truncate">{row.course_id}</div>
+                      <div className="font-semibold truncate">{normCourseId}</div>
                       <div className="text-neutral-300 leading-snug">
                         {course?.title ?? 'Unknown course'}
                       </div>
@@ -248,7 +315,9 @@ export default function App() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => addCourseToQuarter(year, row.quarter, row.course_id)}
+                      onClick={() =>
+                        addCourseToQuarter(year, row.quarter, normCourseId)
+                      }
                       className="border border-neutral-600 px-1.5 py-0.5 text-[11px] hover:bg-white hover:text-black transition-colors shrink-0"
                     >
                       +
@@ -279,7 +348,8 @@ export default function App() {
             {QUARTERS.map((q) => {
               const ids = plan[year]?.[q] ?? [];
               const units = ids.reduce(
-                (sum, id) => sum + (courseMap.get(id)?.units ?? 0),
+                (sum, id) =>
+                  sum + (courseMap.get(normalizeCourseId(id))?.units ?? 0),
                 0
               );
 
@@ -317,17 +387,22 @@ export default function App() {
 
                   <ul className="p-2.5 space-y-2 flex-1 overflow-y-auto">
                     {ids.map((id, i) => {
-                      const course = courseMap.get(id);
-                      const isDuplicate = (courseCounts.get(id) ?? 0) > 1;
-                      const missingPrereqs = getMissingPrereqs(id, year, q);
+                      const normId = normalizeCourseId(id);
+                      const course = courseMap.get(normId);
+                      const isDuplicate = (courseCounts.get(normId) ?? 0) > 1;
+                      const missingPrereqs = getMissingPrereqs(normId, year, q);
                       const hasMissingPrereq = missingPrereqs.length > 0;
 
                       return (
                         <li
-                          key={`${id}-${i}`}
+                          key={`${normId}-${i}`}
                           draggable
                           onDragStart={() =>
-                            setDragState({ fromYear: year, fromQuarter: q, index: i })
+                            setDragState({
+                              fromYear: year,
+                              fromQuarter: q,
+                              index: i,
+                            })
                           }
                           onDragEnd={() => setDragState(null)}
                           className={`border p-2 text-xs flex items-start justify-between gap-2 cursor-grab active:cursor-grabbing ${
@@ -340,7 +415,7 @@ export default function App() {
                         >
                           <div>
                             <div className="font-semibold flex items-center gap-1.5 flex-wrap">
-                              <span>{id}</span>
+                              <span>{normId}</span>
                               {isDuplicate && (
                                 <span className="text-[10px] font-medium px-1.5 py-0.5 border border-amber-500 text-amber-400">
                                   Duplicate
@@ -362,7 +437,7 @@ export default function App() {
                             type="button"
                             onClick={() => removeCourseFromQuarter(year, q, i)}
                             className="text-neutral-400 hover:text-white px-1 leading-none"
-                            aria-label={`Remove ${id}`}
+                            aria-label={`Remove ${normId}`}
                           >
                             ×
                           </button>
@@ -412,7 +487,9 @@ export default function App() {
 
             <div className="max-h-72 overflow-y-auto divide-y divide-neutral-700 border border-neutral-600">
               {filteredCourses.length === 0 ? (
-                <p className="p-3 text-xs text-neutral-400">No matching courses.</p>
+                <p className="p-3 text-xs text-neutral-400">
+                  No matching courses.
+                </p>
               ) : (
                 filteredCourses.map((c) => {
                   const alreadyAdded = (courseCounts.get(c.course_id) ?? 0) > 0;
@@ -437,7 +514,9 @@ export default function App() {
                         </div>
                         <div className="text-xs text-neutral-400">{c.title}</div>
                       </div>
-                      <span className="text-xs text-neutral-300 shrink-0">{c.units}u</span>
+                      <span className="text-xs text-neutral-300 shrink-0">
+                        {c.units}u
+                      </span>
                     </button>
                   );
                 })
